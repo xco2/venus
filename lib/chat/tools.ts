@@ -21,6 +21,44 @@ export const weatherTool = tool({
 });
 
 /**
+ * Search images tool - 搜索并返回相关图片
+ */
+export const searchImagesTool = tool({
+  description: 'Search for images based on a query. Use this tool when the user asks for images, photos, pictures, or visual content. The tool returns a collection of images with their URLs, dimensions, and descriptions that match the search query.',
+  inputSchema: z.object({
+    query: z.string().describe('A descriptive search query for the images you want to find. IMPORTANT: Use specific and descriptive keywords (e.g., "sunset over mountains", "city skyline at night", "golden retriever puppy")'),
+    count: z.number().optional().default(10).describe('Number of images to return (default: 10, max: 20)'),
+  }),
+  execute: async ({ query, count }) => {
+    // 限制最大数量
+    const maxCount = Math.min(count, 20);
+
+    // 生成随机图片，使用 picsum.photos 作为占位服务
+    const images = Array.from({ length: maxCount }, (_, i) => {
+      const id = Math.floor(Math.random() * 1000);
+      const width = 200 + Math.floor(Math.random() * 300); // 200-500px
+      const height = 150 + Math.floor(Math.random() * 250); // 150-400px
+
+      return {
+        id: `img_${Date.now()}_${i}`,
+        src: `https://picsum.photos/${width}/${height}?random=${id}`,
+        width,
+        height,
+        thumbnail: `https://picsum.photos/${Math.floor(width/3)}/${Math.floor(height/3)}?random=${id}`,
+        alt: `${query} - Image ${i + 1}`,
+        description: `${query} - Result ${i + 1}`,
+      };
+    });
+
+    return {
+      query,
+      images,
+      total: images.length,
+    };
+  },
+});
+
+/**
  * Web search tool - 返回结构化的搜索结果和引用信息
  */
 export const webSearchTool = tool({
@@ -53,6 +91,7 @@ export const webSearchTool = tool({
 export function buildTools(options: { webSearch?: boolean }) {
   const tools: any = {
     weather: weatherTool,
+    search_images: searchImagesTool, // 始终启用图片搜索工具
   };
 
   if (options.webSearch) {
